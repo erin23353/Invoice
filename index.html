@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buat Invoice</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#173F35">
+<link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap">
 <style>
 :root{color-scheme:light;--ink:#1C1A17;--mute:#57514A;--wood:#7A3E14;--tint:#F6EBDD;--line:#8A8178;background:#fff;color:var(--ink)}
@@ -603,6 +606,7 @@ $('f').addEventListener('focusin',e=>{
 $('f').addEventListener('focusout',()=>setTimeout(()=>{
   if(document.activeElement.tagName!=='INPUT') document.body.classList.remove('ketik');
 },100));
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
