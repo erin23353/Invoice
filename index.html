@@ -5,73 +5,74 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buat Invoice</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#173F35">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap">
 <style>
-:root{color-scheme:light;--ink:#1C1A17;--mute:#57514A;--wood:#7A3E14;--tint:#F6EBDD;--line:#8A8178;background:#fff;color:var(--ink)}
+:root{color-scheme:light;--bg:#F2F2F7;--ink:#111;--mute:#52525A;--blue:#0062CC;--line:#D1D1D6;background:var(--bg);color:var(--ink)}
 *{box-sizing:border-box}
-body{font:19px/1.45 system-ui,sans-serif;max-width:480px;margin:auto;padding:0 18px}
-header{margin:0 -18px;padding:22px 18px 14px;border-top:14px solid var(--wood);border-image:repeating-linear-gradient(94deg,#7A3E14 0 9px,#A0602A 9px 13px,#5E2E0E 13px 16px,#8C4A1B 16px 31px) 14 0 0 0;border-bottom:4px double var(--ink)}
-h1{margin:0;font:800 34px/1.1 "Roboto Slab",Rockwell,"Noto Serif",serif}
-header p{margin:6px 0 0;color:var(--mute);font-size:17px}
-section,details{padding:20px 0 24px;border-bottom:2px solid var(--ink)}
-h2,summary{margin:0;font:800 22px/1.3 "Roboto Slab",Rockwell,"Noto Serif",serif}
-h2 b{color:var(--wood);margin-right:12px;font-size:28px}
-summary{cursor:pointer;min-height:44px}
-label{display:block;margin-top:14px;font-weight:600}
+body{font:19px/1.45 -apple-system,system-ui,Roboto,sans-serif;max-width:480px;margin:auto;padding:0 16px}
+header{padding:28px 4px 4px}h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--mute);font-size:17px}
+section,details{background:#fff;border-radius:18px;margin:16px 0;padding:14px 16px;animation:masuk .4s backwards}
+section:nth-of-type(2){animation-delay:.08s}section:nth-of-type(3){animation-delay:.16s}details{animation-delay:.24s}
+h2,summary{margin:0;font-size:21px;font-weight:700}
+h2 b{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:10px;border-radius:8px;background:var(--blue);color:#fff;font-size:18px}
+section:nth-of-type(2) h2 b{background:#1D7A36}section:nth-of-type(3) h2 b{background:#A84F00}
+summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"›";font-size:30px;color:var(--mute);transition:transform .2s}
+details[open] summary::after{transform:rotate(90deg)}
+label{display:block;padding:10px 0 4px;border-bottom:1px solid var(--line);font-size:17px;font-weight:600}
+label:last-child{border-bottom:0}
 small{display:block;color:var(--mute);font-weight:400;font-size:16px}
-input,button{font:inherit;width:100%;min-height:54px;padding:12px;margin-top:4px;border:1.5px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
-input:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid #1D4ED8;outline-offset:2px}
-.dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;align-items:end}
-output{display:block;margin-top:14px;background:var(--tint);border-left:6px solid var(--wood);padding:12px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-footer{position:sticky;bottom:0;background:#fff;margin:0 -18px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:4px double var(--ink)}
+section>small{margin-top:8px}
+input{width:100%;min-height:50px;border:0;border-radius:10px;padding:8px 10px;margin-top:4px;font:inherit;font-size:20px;font-weight:400;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:end}
+output{display:block;margin-top:12px;padding:12px;border-radius:12px;background:#E5F0FF;color:#00458F;font-weight:700;overflow-wrap:anywhere}
+footer{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}
 footer>div[aria-live]{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;font-weight:600}
-#total{font:800 30px/1.2 "Roboto Slab",Rockwell,"Noto Serif",serif;font-variant-numeric:tabular-nums}
-button{background:var(--wood);color:#fff;border:0;font-weight:700;min-height:60px}
-button:active{background:#5E2E0E}
-#status{color:#166534;font-weight:700}
-/* Atkinson Hyperlegible is made for low-vision readers */
-body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
-h1,h2,summary,#total{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.01em}
-h1{font-size:40px;color:#fff}
-header{background:#173F35;border-bottom:8px solid #E2A72E}
-header p{color:#F4E6C4}
-section,details{--c:#9A3B1B;--bg:#FBEDE6;border:0;border-left:8px solid var(--c);margin:18px 0;padding:14px 12px 18px}
-section:nth-of-type(2){--c:#1F6650;--bg:#E7F2EC}
-section:nth-of-type(3){--c:#2B4C8C;--bg:#E9EEF8}
-details{--c:#7A5A0E;--bg:#FBF2DA}
-section,details{background:var(--bg)}
-h2,summary{color:var(--c)}
-h2 b{color:var(--c)}
-output{background:#fff;border-left:0;border:2px dashed var(--c);color:var(--c)}
-#total{color:#173F35}
-button{background:#9A3B1B}button:active{background:#6F2810}body.ketik{padding-bottom:50vh}body.ketik footer{position:static}
-/* skeleton: hides itself with CSS only, so a script error cannot leave it on screen */
-#skel{position:fixed;inset:0;z-index:9;background:#fff;padding:40px 18px;pointer-events:none;animation:pergi .3s .6s forwards}
-#skel i{display:block;max-width:444px;height:54px;margin:0 auto 22px;border-radius:4px;background:linear-gradient(90deg,#eee6dc 30%,#faf6f0 50%,#eee6dc 70%) 0/300% 100%;animation:kilau 1s linear infinite}
-@keyframes kilau{from{background-position:100%}to{background-position:0}}
-@keyframes pergi{to{opacity:0;visibility:hidden}}
-@keyframes masuk{from{opacity:0;transform:translateY(18px)}}
-section,details{animation:masuk .4s .65s backwards}
-section:nth-of-type(2){animation-delay:.75s}section:nth-of-type(3){animation-delay:.85s}details{animation-delay:.95s}
-button{display:block;margin-inline:auto;position:relative;transition:width .3s,border-radius .3s,background .3s}
-button.busy,button.ok{width:60px;border-radius:30px;font-size:0;padding:0}
-button.busy::after{content:"";position:absolute;inset:16px;border:4px solid #fff6;border-top-color:#fff;border-radius:50%;animation:putar .8s linear infinite}
-button.ok{background:#166534}
-button.ok::after{content:"✓";font-size:30px;color:#fff}
-@keyframes putar{to{transform:rotate(360deg)}}
+#total{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+button{display:block;margin:6px auto 0;position:relative;width:100%;height:58px;border:0;border-radius:16px;background:var(--blue);color:#fff;font:700 20px/1 -apple-system,system-ui,Roboto,sans-serif;transition:width .3s,border-radius .3s,background .3s}
+button:active{opacity:.8}
+button.busy,button.ok{width:58px;border-radius:29px;font-size:0;padding:0}
+button.busy::after{content:"";position:absolute;inset:15px;border:4px solid #fff6;border-top-color:#fff;border-radius:50%;animation:putar .8s linear infinite}
+button.ok{background:#1D7A36}button.ok::after{content:"✓";font-size:30px;color:#fff}
+#status{color:#1D7A36;font-weight:700}
+#status:not(:empty){animation:masuk .3s}#status.keluar{animation:keluar .4s forwards}
 output.ubah{animation:denyut .3s}
+body.ketik .hal:first-child{padding-bottom:50vh}body.ketik footer{position:static}
+.item{padding:12px 0;border-top:1px solid var(--line)}.item span{display:block;color:var(--mute);font-size:16px;overflow-wrap:anywhere}
+.item button{height:50px;font-size:18px}#riwayat{margin-bottom:24px}
+html,body{height:100%;margin:0}body{display:flex;flex-direction:column;padding:0}
+nav{display:flex;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+nav .tab{height:48px;margin:0;border-radius:12px;background:#E3E3E8;color:var(--ink);font-size:18px}
+nav .tab[aria-current]{background:var(--blue);color:#fff}
+#geser{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hal{flex:0 0 100%;min-width:0;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:0 16px}
+header{padding-top:8px}
+:root{color-scheme:light dark;--card:#fff;--bar:rgba(255,255,255,.85);--soft:#E5F0FF;--softink:#00458F;--off:#E3E3E8}
+@media (prefers-color-scheme:dark){
+:root{--bg:#2C2C2E;--card:#1C1C1E;--ink:#F5F5F7;--mute:#B4B4BC;--line:#3A3A3C;--bar:rgba(28,28,30,.85);--soft:#10304F;--softink:#A8D1FF;--off:#2C2C2E}
+html{background:#000}#status{color:#5DD67A}summary:focus-visible,input:focus-visible{outline-color:#4DA3FF}}
+section,details{background:var(--card)}footer{background:var(--bar)}output{background:var(--soft);color:var(--softink)}nav .tab{background:var(--off)}
+/* push drawer: the history panel is narrower, so the form is pushed aside and stays partly visible */
+.hal:last-child{flex-basis:86%;scroll-snap-align:end}
+.hal:first-child{transition:opacity .2s}
+#geser.buka .hal:first-child{opacity:.4;cursor:pointer}#geser.buka .hal:first-child>*{pointer-events:none}
+@keyframes masuk{from{opacity:0;transform:translateY(18px)}}
+@keyframes putar{to{transform:rotate(360deg)}}
 @keyframes denyut{50%{transform:scale(1.03)}}
-#status:not(:empty){animation:masuk .3s}
-#status.keluar{animation:keluar .4s forwards}
 @keyframes keluar{to{opacity:0;transform:translateX(60px)}}
-@media (prefers-reduced-motion:reduce){*,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<header><h1>Buat Invoice</h1><p>Isi bagian 1 sampai 3, lalu tekan tombol merah bata.</p></header>
+<nav><button type="button" class="tab" aria-current="page">Buat Invoice</button><button type="button" class="tab">Riwayat</button></nav>
+<main id="geser">
+<div class="hal">
+<header><h1>Buat Invoice</h1><p>Isi bagian 1 sampai 3, lalu tekan tombol biru.</p></header>
 <form id="f">
 <section><h2><b>1</b>Nomor Invoice</h2>
 <small>Semua kotak boleh diubah. Kosongkan yang tidak dipakai.</small>
@@ -95,6 +96,11 @@ output.ubah{animation:denyut .3s}
 <div id="status" role="status"></div>
 <button>Buat &amp; Kirim PDF</button></footer>
 </form>
+</div>
+<div class="hal">
+<section id="riwayat"><h2>Riwayat Invoice</h2><p>Ketuk tombol "Buat Invoice" di atas untuk kembali.</p><div id="daftar"></div></section>
+</div>
+</main>
 <script>/* jsPDF 2.5.1 (MIT), embedded so PDF works without loading anything */
 /** @license
  *
@@ -575,14 +581,46 @@ $('f').onsubmit=async e=>{
   $('urut').value=urut?urut+1:'';
   tampil();
   $('status').textContent='PDF sudah dibuat.';
-  const file=new File([pdf.output('blob')],`Invoice_${urut||$('nama').value}.pdf`,{type:'application/pdf'});
+  const nama=`Invoice_${urut||$('nama').value}.pdf`;
+  simpanRiwayat({nama,no,tgl,pembeli:$('nama').value+', '+$('kota').value,barang:$('barang').value,total,pdf:pdf.output('datauristring')});
+  const file=new File([pdf.output('blob')],nama,{type:'application/pdf'});
   if(navigator.canShare?.({files:[file]})){
     try{await navigator.share({files:[file]});return}catch(e){}
   }
   pdf.save(file.name);
 };
+function bacaRiwayat(){try{return JSON.parse(localStorage.getItem('riwayat'))||[]}catch(e){return []}}
+function simpanRiwayat(r){
+  try{localStorage.setItem('riwayat',JSON.stringify([r,...bacaRiwayat()].slice(0,200)))}
+  catch(e){alert('Riwayat tidak bisa disimpan. Simpan file PDF-nya.')}
+  tampilRiwayat();
+}
+function keFile(r){
+  const b=atob(r.pdf.split(',')[1]);
+  return new File([Uint8Array.from(b,c=>c.charCodeAt(0))],r.nama,{type:'application/pdf'});
+}
+function unduh(f){
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+function tampilRiwayat(){
+  const isi=bacaRiwayat().map(r=>{
+    const el=document.createElement('div');el.className='item';
+    const b=document.createElement('b');b.textContent=r.pembeli;el.append(b);
+    for(const t of [r.no||'Tanpa nomor',r.tgl+' · '+r.barang,'Rp'+fmt(r.total)]){const x=document.createElement('span');x.textContent=t;el.append(x)}
+    const d=document.createElement('div');d.className='dua';
+    const tombolnya=(teks,aksi)=>{const x=document.createElement('button');x.type='button';x.textContent=teks;x.onclick=aksi;d.append(x)};
+    tombolnya('Lihat PDF',()=>unduh(keFile(r)));
+    tombolnya('Kirim',async()=>{const f=keFile(r);
+      if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else unduh(f);});
+    el.append(d);return el;
+  });
+  $('daftar').replaceChildren(...isi);
+  if(!isi.length) $('daftar').textContent='Belum ada invoice.';
+}
+tampilRiwayat();
 const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
-const tombol=document.querySelector('button'), buat=$('f').onsubmit;
+const tombol=document.querySelector('footer button'), buat=$('f').onsubmit;
 $('f').onsubmit=async e=>{
   e.preventDefault();
   if(tombol.disabled) return;
@@ -607,6 +645,13 @@ $('f').addEventListener('focusout',()=>setTimeout(()=>{
   if(document.activeElement.tagName!=='INPUT') document.body.classList.remove('ketik');
 },100));
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
+const tab=document.querySelectorAll('.tab'), geser=$('geser');
+const geserKe=n=>{document.activeElement.blur();geser.scrollTo({left:n*geser.scrollWidth,behavior:'smooth'})};
+tab.forEach((t,n)=>t.onclick=()=>geserKe(n));
+geser.onscroll=()=>{const n=geser.scrollLeft>(geser.scrollWidth-geser.clientWidth)/2?1:0;
+  geser.classList.toggle('buka',n===1);
+  tab.forEach((t,i)=>i===n?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'))};
+document.querySelector('.hal').addEventListener('click',()=>{if(geser.classList.contains('buka')) geserKe(0)});
 </script>
 </body>
 </html>
