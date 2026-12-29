@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Buat Invoice</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
@@ -42,7 +42,7 @@ button.ok{background:#1D7A36}button.ok::after{content:"✓";font-size:30px;color
 #status{color:#1D7A36;font-weight:700}
 #status:not(:empty){animation:masuk .3s}#status.keluar{animation:keluar .4s forwards}
 output.ubah{animation:denyut .3s}
-body.ketik .hal:first-child{padding-bottom:50vh}body.ketik footer{position:static}
+body.ketik footer{display:none}body.ketik footer{position:static}
 .item{padding:12px 0;border-top:1px solid var(--line)}.item span{display:block;color:var(--mute);font-size:16px;overflow-wrap:anywhere}
 .item button{height:50px;font-size:18px}#riwayat{margin-bottom:24px}
 html,body{height:100%;margin:0}body{display:flex;flex-direction:column;padding:0}
@@ -61,6 +61,18 @@ section,details{background:var(--card)}footer{background:var(--bar)}output{backg
 .hal:last-child{flex-basis:86%;scroll-snap-align:end}
 .hal:first-child{transition:opacity .2s}
 #geser.buka .hal:first-child{opacity:.4;cursor:pointer}#geser.buka .hal:first-child>*{pointer-events:none}
+/* 60% neutral background, 30% cards and secondary controls, 10% blue accent */
+section h2 b,section:nth-of-type(2) h2 b,section:nth-of-type(3) h2 b{background:var(--blue)}
+.item button{background:var(--off);color:var(--ink)}
+footer button:active,nav .tab:active,.item button:active{background:#FFB020;color:#111;opacity:1}
+output,#total,input{font-variant-numeric:tabular-nums}input{font-weight:600}
+input.salah{outline:3px solid #C4162A;background:#FDE8EA;color:#111}
+#salah:not(:empty){white-space:pre-line;margin:6px 0;padding:10px 12px;border-radius:12px;background:#C4162A;color:#fff;font-weight:700;font-size:17px;max-height:28vh;overflow-y:auto}
+footer button.yakin{animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,98,204,.7)}100%{box-shadow:0 0 0 14px rgba(0,98,204,0)}}
+.hal{overscroll-behavior-y:contain}
+/* soft reveal: each card fades in once, the first time it scrolls into view */
+section,details{animation:none}.nanti{opacity:0}.muncul{animation:masuk .35s ease-out}
 @keyframes masuk{from{opacity:0;transform:translateY(18px)}}
 @keyframes putar{to{transform:rotate(360deg)}}
 @keyframes denyut{50%{transform:scale(1.03)}}
@@ -73,7 +85,7 @@ section,details{background:var(--card)}footer{background:var(--bar)}output{backg
 <main id="geser">
 <div class="hal">
 <header><h1>Buat Invoice</h1><p>Isi bagian 1 sampai 3, lalu tekan tombol biru.</p></header>
-<form id="f">
+<form id="f" novalidate>
 <section><h2><b>1</b>Nomor Invoice</h2>
 <small>Semua kotak boleh diubah. Kosongkan yang tidak dipakai.</small>
 <div class="dua"><label>Kode 1<input id="k1" autocomplete="off" ></label><label>Kode 2<input id="k2" autocomplete="off" ></label><label>Kode 3<input id="k3" autocomplete="off" ></label><label>Nomor urut<input id="urut" autocomplete="off" type="number" inputmode="numeric" min="1" step="1"></label><label>Bulan<input id="bln" autocomplete="off" ></label><label>Tahun<input id="thn" autocomplete="off" inputmode="numeric"></label></div>
@@ -84,8 +96,8 @@ section,details{background:var(--card)}footer{background:var(--bar)}output{backg
 <section><h2><b>3</b>Barang</h2>
 <label>Nama barang<small>Contoh: Keruing Veneer</small><input id="barang" required ></label>
 <label>Grade<small>Contoh: D4/NR</small><input id="grade" required ></label>
-<div class="dua"><label>Jumlah pallet<input id="pallet" required type="number" inputmode="numeric" min="1" step="1"></label><label>Lembar per pallet<input id="isi" required type="number" inputmode="numeric" min="1" step="1"></label></div>
-<label>Harga per lembar (Rp)<small>Angka saja, tanpa titik. Contoh: 6200</small><input id="harga" required type="number" inputmode="numeric" min="1" step="1"></label>
+<div class="dua"><label>Jumlah pallet<input id="pallet" required type="text" inputmode="numeric" autocomplete="off"></label><label>Lembar per pallet<input id="isi" required type="text" inputmode="numeric" autocomplete="off"></label></div>
+<label>Harga per lembar (Rp)<small>Ketik angkanya saja. Contoh: 6,200</small><input id="harga" required type="text" inputmode="numeric" autocomplete="off"></label>
 <output id="lembar"></output></section>
 <details><summary>Rekening (cukup diisi sekali)</summary>
 <label>Bank<input id="bank" required ></label>
@@ -93,7 +105,7 @@ section,details{background:var(--card)}footer{background:var(--bar)}output{backg
 <label>Atas nama<input id="an" required ></label>
 </details>
 <footer><div aria-live="polite">Total bayar<div id="total">Rp0</div></div>
-<div id="status" role="status"></div>
+<div id="salah" role="alert"></div><div id="status" role="status"></div>
 <button>Buat &amp; Kirim PDF</button></footer>
 </form>
 </div>
@@ -524,7 +536,9 @@ console.assert(terbilang(69440000)==='Enam Puluh Sembilan Juta Empat Ratus Empat
 const SIMPAN=['bank','rek','an','urut'];
 try{SIMPAN.forEach(k=>$(k).value=localStorage.getItem(k)||'')}catch(e){}
 if(!$('rek').value) document.querySelector('details').open=true;
-const pcs=()=>Number($('pallet').value)*Number($('isi').value);
+const angka=i=>Number($(i).value.replace(/\D/g,''));
+['pallet','isi','harga'].forEach(i=>$(i).addEventListener('input',()=>$(i).value=angka(i)?fmt(angka(i)):''));
+const pcs=()=>angka('pallet')*angka('isi');
 const nomor=()=>['k1','k2','k3','urut','bln','thn']
   .map(k=>{const v=$(k).value.trim();return k==='urut'&&v?v.padStart(3,'0'):v}).filter(Boolean).join('/');
 const hari=new Date();
@@ -536,8 +550,9 @@ try{
   for(const k in AUTO) $(k).value=localStorage.getItem('skip_'+k)?'':AUTO[k];
 }catch(e){}
 function tampil(){
-  $('total').textContent='Rp'+fmt(pcs()*Number($('harga').value));
-  $('lembar').textContent='Jumlah: '+fmt(pcs())+' lembar';
+  $('total').textContent='Rp'+fmt(pcs()*angka('harga'));
+  const tot=pcs()*angka('harga');
+  $('lembar').textContent='Jumlah: '+fmt(pcs())+' lembar'+(tot&&tot<1e15?' · '+terbilang(tot)+' Rupiah':'');
   $('nomor').textContent=nomor()||'Tanpa nomor invoice';
 }
 $('f').oninput=e=>{
@@ -554,7 +569,7 @@ $('f').onsubmit=async e=>{
   const d=new Date(), urut=Number($('urut').value);
   const no=nomor();
   const tgl=[d.getDate(),d.getMonth()+1].map(x=>String(x).padStart(2,'0')).join('-')+'-'+d.getFullYear();
-  const qty=pcs(), total=qty*Number($('harga').value);
+  const qty=pcs(), total=qty*angka('harga');
   const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});
   const t=(s,x,y,o)=>pdf.text(String(s),x,y,o);
   pdf.setFontSize(18); t('INVOICE',297,60,{align:'center'});
@@ -569,7 +584,7 @@ $('f').onsubmit=async e=>{
   t($('barang').value,85,220,{maxWidth:150});
   t($('grade').value,245,220,{maxWidth:50});
   t(fmt(qty),360,220,{align:'right'});
-  t(fmt(Number($('harga').value)),440,220,{align:'right'});
+  t(fmt(angka('harga')),440,220,{align:'right'});
   t(fmt(total),540,220,{align:'right'});
   t('GRAND TOTAL',440,247,{align:'right'}); t(fmt(total),540,247,{align:'right'});
   t(`Terbilang: ${terbilang(total)} Rupiah`,50,284,{maxWidth:495});
@@ -636,15 +651,11 @@ $('f').onsubmit=async e=>{
 };
 ['nomor','lembar'].forEach(i=>$(i).addEventListener('animationend',()=>$(i).classList.remove('ubah')));
 $('f').addEventListener('change',()=>['nomor','lembar'].forEach(i=>$(i).classList.add('ubah')));
-$('f').addEventListener('focusin',e=>{
-  if(e.target.tagName!=='INPUT') return;
-  document.body.classList.add('ketik');
-  setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300);
-});
-$('f').addEventListener('focusout',()=>setTimeout(()=>{
-  if(document.activeElement.tagName!=='INPUT') document.body.classList.remove('ketik');
-},100));
-navigator.serviceWorker?.register('sw.js').catch(()=>{});
+let tinggiPenuh=0;
+const cekKeyboard=()=>{const h=window.visualViewport?.height||innerHeight;tinggiPenuh=Math.max(tinggiPenuh,h);
+  const buka=h<tinggiPenuh-150;document.body.classList.toggle('ketik',buka);
+  if(buka&&document.activeElement.tagName==='INPUT') document.activeElement.scrollIntoView({block:'center'});};
+window.visualViewport?.addEventListener('resize',cekKeyboard);cekKeyboard();
 const tab=document.querySelectorAll('.tab'), geser=$('geser');
 const geserKe=n=>{document.activeElement.blur();geser.scrollTo({left:n*geser.scrollWidth,behavior:'smooth'})};
 tab.forEach((t,n)=>t.onclick=()=>geserKe(n));
@@ -652,6 +663,58 @@ geser.onscroll=()=>{const n=geser.scrollLeft>(geser.scrollWidth-geser.clientWidt
   geser.classList.toggle('buka',n===1);
   tab.forEach((t,i)=>i===n?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'))};
 document.querySelector('.hal').addEventListener('click',()=>{if(geser.classList.contains('buka')) geserKe(0)});
+const proses=$('f').onsubmit, label=tombol.textContent; let jeda;
+const batal=()=>{clearTimeout(jeda);tombol.classList.remove('yakin');tombol.textContent=label};
+function periksa(){
+  return [...$('f').querySelectorAll('input[required]')].filter(x=>{
+    const buruk=['pallet','isi','harga'].includes(x.id)?!angka(x.id):x.id==='rek'?!/^[0-9 .-]+$/.test(x.value.trim()):!x.value.trim();
+    x.classList.toggle('salah',buruk);return buruk;});
+}
+$('f').addEventListener('input',e=>{batal();e.target.classList.remove('salah');$('salah').textContent=''});
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  if(tombol.disabled) return;
+  const salah=periksa();
+  if(salah.length){
+    batal();
+    const x=salah[0];
+    const bagian=x.closest('details')?'Rekening':x.closest('section').querySelector('h2').lastChild.textContent;
+    const nama=x.closest('label').firstChild.textContent.trim();
+    $('salah').textContent=`Error di ${bagian}: ${nama} ${x.value.trim()?'tidak benar':'belum diisi'}`+
+      (salah.length>1?`\nMasih ada ${salah.length-1} kolom lagi.`:'');
+    if(salah[0].closest('details')) salah[0].closest('details').open=true;
+    salah[0].scrollIntoView({block:'center',behavior:'smooth'});return;
+  }
+  $('salah').textContent='';
+  if(!tombol.classList.contains('yakin')){
+    tombol.classList.add('yakin');tombol.textContent='Tekan lagi untuk membuat';jeda=setTimeout(batal,5000);return;
+  }
+  batal();
+  try{await proses(e)}catch(x){$('salah').textContent='Error saat membuat PDF: '+x.message}
+};
+// rubber band when pulled past the top or bottom
+document.querySelectorAll('.hal').forEach(h=>{
+  let x0,y0,tarik=false;
+  const isi=()=>h.querySelectorAll('header,section,details');
+  h.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  h.addEventListener('touchmove',e=>{
+    const dx=e.touches[0].clientX-x0, dy=e.touches[0].clientY-y0;
+    const lewat=Math.abs(dy)>Math.abs(dx)&&((dy>0&&h.scrollTop<=0)||(dy<0&&h.scrollTop+h.clientHeight>=h.scrollHeight-1));
+    if(!lewat) return;
+    tarik=true;const g=Math.sign(dy)*Math.min(70,Math.pow(Math.abs(dy),.7));
+    isi().forEach(el=>{el.style.transition='none';el.style.transform=`translateY(${g}px)`});
+  },{passive:true});
+  const lepas=()=>{if(!tarik) return;tarik=false;
+    isi().forEach(el=>{el.style.transition='transform .45s cubic-bezier(.2,1.6,.4,1)';el.style.transform=''})};
+  h.addEventListener('touchend',lepas);h.addEventListener('touchcancel',lepas);
+});
+if('IntersectionObserver' in window){
+  const lihat=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    e.target.classList.replace('nanti','muncul');lihat.unobserve(e.target);
+  }),{threshold:.08});
+  document.querySelectorAll('.hal section,.hal details').forEach(el=>{el.classList.add('nanti');lihat.observe(el)});
+}
 </script>
 </body>
 </html>
